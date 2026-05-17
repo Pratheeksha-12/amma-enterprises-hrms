@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Management System</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+    background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:0 auto;
+}
+
+h1{
+    text-align:center;
+    color:white;
+    margin-bottom:30px;
+    font-size:2.5em;
+}
+
+.nav{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:30px;
+}
+
+.nav button{
+    padding:12px 24px;
+    border:none;
+    border-radius:25px;
+    background:rgba(255,255,255,0.2);
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+.nav button:hover,
+.nav button.active{
+    background:white;
+    color:#333;
+}
+
+.section{
+    display:none;
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    margin-bottom:20px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.1);
+}
+
+.section.active{
+    display:block;
+}
+
+.form-group{
+    margin-bottom:20px;
+}
+
+label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:600;
+}
+
+input,
+select{
+    width:100%;
+    padding:12px;
+    border:2px solid #ddd;
+    border-radius:10px;
+    font-size:16px;
+}
+
+.btn{
+    background:linear-gradient(45deg,#667eea,#764ba2);
+    color:white;
+    padding:12px 30px;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.btn-danger{
+    background:#ff4d4d;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:#f8f9fa;
+    padding:20px;
+    border-radius:15px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+th,
+td{
+    padding:12px;
+    border-bottom:1px solid #ddd;
+}
+
+.slip{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🚀 HR Management System</h1>
+
+<div class="nav">
+
+<button onclick="showSection('employees',event)" class="active">
+👥 Add Employees
+</button>
+
+<button onclick="showSection('attendance',event)">
+📋 Attendance
+</button>
+
+<button onclick="showSection('salary',event)">
+💰 Salary Slip
+</button>
+
+<button onclick="showSection('payment',event)">
+💳 Payment Slip
+</button>
+
+<button onclick="showSection('offer',event)">
+📄 Offer Letter
+</button>
+
+</div>
+
+<!-- EMPLOYEES -->
+
+<div id="employees" class="section active">
+
+<h2>👥 Employee Management</h2>
+
+<div class="grid">
+
+<div>
+
+<div class="form-group">
+<label>Name</label>
+<input type="text" id="empName">
+</div>
+
+<div class="form-group">
+<label>Employee ID</label>
+<input type="text" id="empId">
+</div>
+
+<div class="form-group">
+<label>Basic Salary</label>
+<input type="number" id="basicSalary">
+</div>
+
+<div class="form-group">
+<label>Department</label>
+
+<select id="department">
+<option>IT</option>
+<option>HR</option>
+<option>Finance</option>
+<option>Marketing</option>
+</select>
+
+</div>
+
+<button class="btn" onclick="addEmployee()">
+➕ Add Employee
+</button>
+
+</div>
+
+<div>
+
+<h3>Employee List</h3>
+
+<div id="empList"></div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ATTENDANCE -->
+
+<div id="attendance" class="section">
+
+<h2>📋 Attendance Register</h2>
+
+<div class="form-group">
+
+<label>Select Employee</label>
+
+<select id="attEmpSelect" onchange="loadAttendance()">
+<option value="">Select Employee</option>
+</select>
+
+</div>
+
+<div class="form-group">
+<label>Date</label>
+<input type="date" id="attDate">
+</div>
+
+<div class="form-group">
+
+<label>Status</label>
+
+<select id="attStatus">
+<option>Present</option>
+<option>Absent</option>
+<option>Half Day</option>
+</select>
+
+</div>
+
+<button class="btn" onclick="markAttendance()">
+✅ Mark Attendance
+</button>
+
+<div id="attRecords"></div>
+
+</div>
+
+<!-- SALARY -->
+
+<div id="salary" class="section">
+
+<h2>💰 Salary Slip</h2>
+
+<div class="form-group">
+
+<label>Select Employee</label>
+
+<select id="salaryEmpSelect" onchange="calculateSalary()">
+<option value="">Select Employee</option>
+</select>
+
+</div>
+
+<div class="form-group">
+
+<label>Month</label>
+
+<input type="month" id="salaryMonth">
+
+</div>
+
+<button class="btn" onclick="generateSalarySlip()">
+📄 Generate Salary Slip
+</button>
+
+<div id="salarySlip"></div>
+
+</div>
+
+<!-- PAYMENT -->
+
+<div id="payment" class="section">
+
+<h2>💳 Payment Slip</h2>
+
+<div class="form-group">
+
+<label>Select Employee</label>
+
+<select id="payEmpSelect">
+<option value="">Select Employee</option>
+</select>
+
+</div>
+
+<button class="btn" onclick="generatePaymentSlip()">
+💸 Generate Payment Slip
+</button>
+
+<div id="paymentSlip"></div>
+
+</div>
+
+<!-- OFFER LETTER -->
+
+<div id="offer" class="section">
+
+<h2>📄 Offer Letter</h2>
+
+<div class="form-group">
+<label>Candidate Name</label>
+<input type="text" id="candidateName">
+</div>
+
+<div class="form-group">
+<label>Position</label>
+<input type="text" id="position">
+</div>
+
+<div class="form-group">
+<label>Salary</label>
+<input type="text" id="offerSalary">
+</div>
+
+<div class="form-group">
+<label>Joining Date</label>
+<input type="date" id="joiningDate">
+</div>
+
+<button class="btn" onclick="generateOfferLetter()">
+📝 Generate Offer Letter
+</button>
+
+<div id="offerLetter"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let employees =
+JSON.parse(localStorage.getItem('employees')) || [];
+
+let attendance =
+JSON.parse(localStorage.getItem('attendance')) || [];
+
+function showSection(sectionId,event){
+
+    document.querySelectorAll('.section').forEach(section=>{
+        section.classList.remove('active');
+    });
+
+    document.querySelectorAll('.nav button').forEach(button=>{
+        button.classList.remove('active');
+    });
+
+    document.getElementById(sectionId).classList.add('active');
+
+    event.target.classList.add('active');
+
+    if(sectionId==='employees'){
+        updateEmpList();
+    }
+
+    if(sectionId==='attendance'){
+        populateEmpSelect('attEmpSelect');
+    }
+
+    if(sectionId==='salary'){
+        populateEmpSelect('salaryEmpSelect');
+    }
+
+    if(sectionId==='payment'){
+        populateEmpSelect('payEmpSelect');
+    }
+}
+
+function addEmployee(){
+
+    const empName =
+    document.getElementById('empName').value.trim();
+
+    const empId =
+    document.getElementById('empId').value.trim();
+
+    const basicSalary =
+    document.getElementById('basicSalary').value;
+
+    if(!empName){
+
+        alert('Please enter employee name!');
+        return;
+    }
+
+    const emp = {
+
+        id:
+        empId || 'EMP' + Date.now(),
+
+        name:
+        empName,
+
+        salary:
+        parseFloat(basicSalary) || 0,
+
+        dept:
+        document.getElementById('department').value
+    };
+
+    employees.push(emp);
+
+    localStorage.setItem(
+        'employees',
+        JSON.stringify(employees)
+    );
+
+    updateEmpList();
+
+    populateEmpSelect('attEmpSelect');
+    populateEmpSelect('salaryEmpSelect');
+    populateEmpSelect('payEmpSelect');
+
+    document.getElementById('empName').value='';
+    document.getElementById('empId').value='';
+    document.getElementById('basicSalary').value='';
+
+    alert('✅ Employee Added Successfully!');
+}
+
+function updateEmpList(){
+
+    const list =
+    document.getElementById('empList');
+
+    if(employees.length===0){
+
+        list.innerHTML='<p>No employees added.</p>';
+        return;
+    }
+
+    list.innerHTML =
+    employees.map(emp=>`
+
+    <div class="card">
+
+    <h3>${emp.name}</h3>
+
+    <p><strong>ID:</strong> ${emp.id}</p>
+
+    <p><strong>Salary:</strong> ₹${emp.salary}</p>
+
+    <p><strong>Department:</strong> ${emp.dept}</p>
+
+    <button
+    class="btn btn-danger"
+    onclick="deleteEmp('${emp.id}')">
+    Delete
+    </button>
+
+    </div>
+
+    `).join('');
+}
+
+function deleteEmp(id){
+
+    employees =
+    employees.filter(emp=>emp.id!==id);
+
+    localStorage.setItem(
+        'employees',
+        JSON.stringify(employees)
+    );
+
+    updateEmpList();
+}
+
+function populateEmpSelect(selectId){
+
+    const select =
+    document.getElementById(selectId);
+
+    select.innerHTML =
+    '<option value="">Select Employee</option>' +
+
+    employees.map(emp=>`
+
+    <option value="${emp.id}">
+    ${emp.name} (${emp.id})
+    </option>
+
+    `).join('');
+}
+
+function markAttendance(){
+
+    const empId =
+    document.getElementById('attEmpSelect').value;
+
+    const date =
+    document.getElementById('attDate').value;
+
+    if(!empId || !date){
+
+        alert('Please select employee and date!');
+        return;
+    }
+
+    attendance.push({
+
+        empId:empId,
+
+        date:date,
+
+        status:
+        document.getElementById('attStatus').value
+    });
+
+    localStorage.setItem(
+        'attendance',
+        JSON.stringify(attendance)
+    );
+
+    loadAttendance();
+
+    alert('Attendance Marked!');
+}
+
+function loadAttendance(){
+
+    const empId =
+    document.getElementById('attEmpSelect').value;
+
+    const emp =
+    employees.find(e=>e.id===empId);
+
+    const records =
+    attendance.filter(a=>a.empId===empId);
+
+    if(!emp){
+        return;
+    }
+
+    document.getElementById('attRecords').innerHTML=`
+
+    <h3>${emp.name}'s Attendance</h3>
+
+    <table>
+
+    <tr>
+    <th>Date</th>
+    <th>Status</th>
+    </tr>
+
+    ${records.map(r=>`
+
+    <tr>
+    <td>${r.date}</td>
+    <td>${r.status}</td>
+    </tr>
+
+    `).join('')}
+
+    </table>
+    `;
+}
+
+function calculateSalary(){
+
+    const empId =
+    document.getElementById('salaryEmpSelect').value;
+
+    const emp =
+    employees.find(e=>e.id===empId);
+
+    if(!emp){
+        return;
+    }
+
+    const gross = emp.salary;
+
+    const esi =
+    gross <= 21000 ? gross*0.0075 : 0;
+
+    const net =
+    gross - esi;
+
+    sessionStorage.setItem(
+    'salaryData',
+
+    JSON.stringify({
+        emp,
+        gross,
+        esi,
+        net
+    }));
+}
+
+function generateSalarySlip(){
+
+    const data =
+    JSON.parse(sessionStorage.getItem('salaryData'));
+
+    if(!data){
+
+        alert('Select employee!');
+        return;
+    }
+
+    document.getElementById('salarySlip').innerHTML=`
+
+    <div class="slip">
+
+    <h2>📄 Salary Slip</h2>
+
+    <p><strong>Name:</strong> ${data.emp.name}</p>
+
+    <p><strong>Month:</strong>
+    ${document.getElementById('salaryMonth').value}
+    </p>
+
+    <table>
+
+    <tr>
+    <td>Gross Salary</td>
+    <td>₹${data.gross}</td>
+    </tr>
+
+    <tr>
+    <td>ESI Deduction</td>
+    <td>₹${data.esi.toFixed(2)}</td>
+    </tr>
+
+    <tr>
+    <td><strong>Net Salary</strong></td>
+    <td><strong>₹${data.net.toFixed(2)}</strong></td>
+    </tr>
+
+    </table>
+
+    </div>
+    `;
+}
+
+function generatePaymentSlip(){
+
+    const empId =
+    document.getElementById('payEmpSelect').value;
+
+    const emp =
+    employees.find(e=>e.id===empId);
+
+    if(!emp){
+
+        alert('Select employee!');
+        return;
+    }
+
+    document.getElementById('paymentSlip').innerHTML=`
+
+    <div class="slip">
+
+    <h2>💳 Payment Slip</h2>
+
+    <p><strong>Employee:</strong> ${emp.name}</p>
+
+    <p><strong>Amount Paid:</strong> ₹${emp.salary}</p>
+
+    <p><strong>Date:</strong>
+    ${new Date().toLocaleDateString()}
+    </p>
+
+    </div>
+    `;
+}
+
+function generateOfferLetter(){
+
+    document.getElementById('offerLetter').innerHTML=`
+
+    <div class="slip">
+
+    <h2>📄 OFFER LETTER</h2>
+
+    <p>Date:
+    ${new Date().toLocaleDateString()}
+    </p>
+
+    <br>
+
+    <p>
+    Dear
+    <strong>
+    ${document.getElementById('candidateName').value}
+    </strong>,
+    </p>
+
+    <br>
+
+    <p>
+    We are pleased to offer you the position of
+    <strong>
+    ${document.getElementById('position').value}
+    </strong>.
+    </p>
+
+    <p>
+    Salary:
+    <strong>
+    ${document.getElementById('offerSalary').value}
+    </strong>
+    </p>
+
+    <p>
+    Joining Date:
+    <strong>
+    ${document.getElementById('joiningDate').value}
+    </strong>
+    </p>
+
+    <br>
+
+    <p>
+    Best Regards,<br>
+    HR Department
+    </p>
+
+    </div>
+    `;
+}
+
+updateEmpList();
+
+</script>
+
+</body>
+</html>
